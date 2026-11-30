@@ -97,37 +97,25 @@
     });
   }
 
-  document.querySelectorAll('.slider__slide img').forEach(function (img) {
-    img.addEventListener('keydown', function (event) {
-      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); img.click(); }
+  var viewer = document.querySelector('.viewer');
+  var previewImage = viewer.querySelector('.viewer__img');
+  var lastPreview;
+  document.querySelectorAll('.case__preview').forEach(function (preview) {
+    preview.addEventListener('click', function () {
+      var thumbnail = preview.querySelector('img');
+      previewImage.src = thumbnail.src;
+      previewImage.alt = thumbnail.alt;
+      lastPreview = preview;
+      viewer.showModal();
     });
   });
-  var viewer = document.querySelector('.viewer');
-  if (viewer) {
-    viewer.setAttribute('role', 'dialog'); viewer.setAttribute('aria-modal', 'true');
-    viewer.setAttribute('aria-label', 'Project screenshot / Скриншот проекта');
-    viewer.addEventListener('keydown', function (event) {
-      if (event.key === 'Tab') { event.preventDefault(); viewer.querySelector('button').focus(); }
-    });
-  }
-  document.querySelectorAll('.slider').forEach(function (slider) {
-    var track = slider.querySelector('.slider__track');
-    var slides = Array.from(slider.querySelectorAll('.slider__slide'));
-    function syncSlides() {
-      var offset = /translateX\((-?[\d.]+)%\)/.exec(track.style.transform);
-      var current = offset ? Math.round(Math.abs(Number(offset[1])) / 100) : 0;
-      slides.forEach(function (slide, index) {
-        slide.setAttribute('aria-hidden', String(index !== current));
-        slide.inert = index !== current;
-        slide.querySelector('img').tabIndex = index === current ? 0 : -1;
-      });
-    }
-    syncSlides();
-    new MutationObserver(syncSlides).observe(track, { attributes:true, attributeFilter:['style'] });
-    slider.querySelectorAll('.slider__dot').forEach(function (dot) {
-      dot.setAttribute('aria-pressed', String(dot.classList.contains('is-active')));
-      new MutationObserver(function () { dot.setAttribute('aria-pressed', String(dot.classList.contains('is-active'))); }).observe(dot, { attributes:true, attributeFilter:['class'] });
-    });
+  viewer.querySelector('.viewer__close').addEventListener('click', function () { viewer.close(); });
+  viewer.addEventListener('click', function (event) {
+    if (event.target === viewer) viewer.close();
+  });
+  viewer.addEventListener('close', function () {
+    previewImage.removeAttribute('src');
+    lastPreview.focus({ preventScroll:true });
   });
 
   // Printing includes every project and restores the current tab afterwards.
